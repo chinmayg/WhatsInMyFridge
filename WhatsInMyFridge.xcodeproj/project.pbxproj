@@ -3,55 +3,30 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 56;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		744236DA222E66AD00303E45 /* ListDataModel.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 744236D8222E66AD00303E45 /* ListDataModel.xcdatamodeld */; };
-		744236DC222F623000303E45 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744236DB222F623000303E45 /* Constants.swift */; };
-		744B4BB9220ABA7F003D67AC /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744B4BB8220ABA7F003D67AC /* AppDelegate.swift */; };
-		744B4BBB220ABA7F003D67AC /* KitchenViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744B4BBA220ABA7F003D67AC /* KitchenViewController.swift */; };
-		744B4BBE220ABA7F003D67AC /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 744B4BBC220ABA7F003D67AC /* Main.storyboard */; };
-		744B4BC0220ABA80003D67AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 744B4BBF220ABA80003D67AC /* Assets.xcassets */; };
-		744B4BC3220ABA80003D67AC /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 744B4BC1220ABA80003D67AC /* LaunchScreen.storyboard */; };
-		74692B53225D8FFF0089D023 /* TableViewTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74692B52225D8FFF0089D023 /* TableViewTextField.swift */; };
-		74692B56226563AA0089D023 /* GroceryListsCellTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74692B54226563AA0089D023 /* GroceryListsCellTableViewCell.swift */; };
-		74692B57226563AA0089D023 /* GroceryListsCellTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 74692B55226563AA0089D023 /* GroceryListsCellTableViewCell.xib */; };
-		74692B5A2266C3710089D023 /* CustomListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74692B592266C3710089D023 /* CustomListViewController.swift */; };
-		74BE0FD223258B790065F3A1 /* Version 1.x screen shots Whats in MyKitchen in Resources */ = {isa = PBXBuildFile; fileRef = 74BE0FD123258B780065F3A1 /* Version 1.x screen shots Whats in MyKitchen */; };
-		74D2E47722BDC9B100AAD0CB /* ItemCoreDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74D2E47622BDC9B100AAD0CB /* ItemCoreDataManager.swift */; };
-		74E30BA3220AC4F7000B0E1D /* GroceryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E30BA2220AC4F7000B0E1D /* GroceryViewController.swift */; };
-		74E30BA5220AC504000B0E1D /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E30BA4220AC504000B0E1D /* SettingsViewController.swift */; };
-		74E7FB3522278FBC0087EBD5 /* ItemTVCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E7FB3322278FBC0087EBD5 /* ItemTVCell.swift */; };
-		74E7FB3622278FBC0087EBD5 /* ItemTVCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 74E7FB3422278FBC0087EBD5 /* ItemTVCell.xib */; };
+		A10000000000000000000001 /* WhatsInMyFridgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* WhatsInMyFridgeApp.swift */; };
+		A10000000000000000000002 /* PantryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* PantryModels.swift */; };
+		A10000000000000000000003 /* PantryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* PantryRepository.swift */; };
+		A10000000000000000000004 /* PantryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* PantryStore.swift */; };
+		A10000000000000000000005 /* PantryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* PantryViews.swift */; };
+		A10000000000000000000006 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		744236D9222E66AD00303E45 /* ListDataModel.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ListDataModel.xcdatamodel; sourceTree = "<group>"; };
-		744236DB222F623000303E45 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Constants.swift; path = WhatsInMyFridge/Constants.swift; sourceTree = SOURCE_ROOT; };
-		744B4BB5220ABA7F003D67AC /* WhatsInMyFridge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WhatsInMyFridge.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		744B4BB8220ABA7F003D67AC /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		744B4BBA220ABA7F003D67AC /* KitchenViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenViewController.swift; sourceTree = "<group>"; };
-		744B4BBD220ABA7F003D67AC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
-		744B4BBF220ABA80003D67AC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		744B4BC2220ABA80003D67AC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		744B4BC4220ABA80003D67AC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		74692B512256EDD90089D023 /* ListDataModelv2.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ListDataModelv2.xcdatamodel; sourceTree = "<group>"; };
-		74692B52225D8FFF0089D023 /* TableViewTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableViewTextField.swift; sourceTree = "<group>"; };
-		74692B54226563AA0089D023 /* GroceryListsCellTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceryListsCellTableViewCell.swift; sourceTree = "<group>"; };
-		74692B55226563AA0089D023 /* GroceryListsCellTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = GroceryListsCellTableViewCell.xib; sourceTree = "<group>"; };
-		74692B58226566430089D023 /* ListDataModelv3.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ListDataModelv3.xcdatamodel; sourceTree = "<group>"; };
-		74692B592266C3710089D023 /* CustomListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomListViewController.swift; sourceTree = "<group>"; };
-		74BE0FD123258B780065F3A1 /* Version 1.x screen shots Whats in MyKitchen */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "Version 1.x screen shots Whats in MyKitchen"; sourceTree = "<group>"; };
-		74D2E47622BDC9B100AAD0CB /* ItemCoreDataManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemCoreDataManager.swift; sourceTree = "<group>"; };
-		74E30BA2220AC4F7000B0E1D /* GroceryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceryViewController.swift; sourceTree = "<group>"; };
-		74E30BA4220AC504000B0E1D /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
-		74E7FB3322278FBC0087EBD5 /* ItemTVCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemTVCell.swift; sourceTree = "<group>"; };
-		74E7FB3422278FBC0087EBD5 /* ItemTVCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ItemTVCell.xib; sourceTree = "<group>"; };
+		B10000000000000000000001 /* WhatsInMyFridgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsInMyFridgeApp.swift; sourceTree = "<group>"; };
+		B10000000000000000000002 /* PantryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryModels.swift; sourceTree = "<group>"; };
+		B10000000000000000000003 /* PantryRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryRepository.swift; sourceTree = "<group>"; };
+		B10000000000000000000004 /* PantryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000005 /* PantryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryViews.swift; sourceTree = "<group>"; };
+		B10000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000000000000000000007 /* WhatsInMyFridge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WhatsInMyFridge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		744B4BB2220ABA7F003D67AC /* Frameworks */ = {
+		C10000000000000000000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -61,81 +36,69 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		744B4BAC220ABA7F003D67AC = {
+		D10000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				74BE0FD123258B780065F3A1 /* Version 1.x screen shots Whats in MyKitchen */,
-				744B4BB7220ABA7F003D67AC /* WhatsInMyFridge */,
-				744B4BB6220ABA7F003D67AC /* Products */,
+				D10000000000000000000002 /* WhatsInMyFridge */,
+				D10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		744B4BB6220ABA7F003D67AC /* Products */ = {
+		D10000000000000000000002 /* WhatsInMyFridge */ = {
 			isa = PBXGroup;
 			children = (
-				744B4BB5220ABA7F003D67AC /* WhatsInMyFridge.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		744B4BB7220ABA7F003D67AC /* WhatsInMyFridge */ = {
-			isa = PBXGroup;
-			children = (
-				744B4BB8220ABA7F003D67AC /* AppDelegate.swift */,
-				744236DB222F623000303E45 /* Constants.swift */,
-				74692B52225D8FFF0089D023 /* TableViewTextField.swift */,
-				74D2E47622BDC9B100AAD0CB /* ItemCoreDataManager.swift */,
-				74E7FB2C222787CB0087EBD5 /* Controllers */,
-				74E7FB2E222787F70087EBD5 /* View */,
-				74E7FB2D222787D30087EBD5 /* Model */,
-				744B4BBF220ABA80003D67AC /* Assets.xcassets */,
-				744B4BC1220ABA80003D67AC /* LaunchScreen.storyboard */,
-				744B4BC4220ABA80003D67AC /* Info.plist */,
+				B10000000000000000000001 /* WhatsInMyFridgeApp.swift */,
+				D10000000000000000000004 /* Models */,
+				D10000000000000000000005 /* Data */,
+				D10000000000000000000006 /* Views */,
+				B10000000000000000000006 /* Assets.xcassets */,
 			);
 			path = WhatsInMyFridge;
 			sourceTree = "<group>";
 		};
-		74E7FB2C222787CB0087EBD5 /* Controllers */ = {
+		D10000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				74692B54226563AA0089D023 /* GroceryListsCellTableViewCell.swift */,
-				74E7FB3322278FBC0087EBD5 /* ItemTVCell.swift */,
-				744B4BBA220ABA7F003D67AC /* KitchenViewController.swift */,
-				74E30BA2220AC4F7000B0E1D /* GroceryViewController.swift */,
-				74692B592266C3710089D023 /* CustomListViewController.swift */,
-				74E30BA4220AC504000B0E1D /* SettingsViewController.swift */,
+				B10000000000000000000007 /* WhatsInMyFridge.app */,
 			);
-			path = Controllers;
+			name = Products;
 			sourceTree = "<group>";
 		};
-		74E7FB2D222787D30087EBD5 /* Model */ = {
+		D10000000000000000000004 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				744236D8222E66AD00303E45 /* ListDataModel.xcdatamodeld */,
+				B10000000000000000000002 /* PantryModels.swift */,
 			);
-			path = Model;
+			path = Models;
 			sourceTree = "<group>";
 		};
-		74E7FB2E222787F70087EBD5 /* View */ = {
+		D10000000000000000000005 /* Data */ = {
 			isa = PBXGroup;
 			children = (
-				744B4BBC220ABA7F003D67AC /* Main.storyboard */,
-				74E7FB3422278FBC0087EBD5 /* ItemTVCell.xib */,
-				74692B55226563AA0089D023 /* GroceryListsCellTableViewCell.xib */,
+				B10000000000000000000003 /* PantryRepository.swift */,
+				B10000000000000000000004 /* PantryStore.swift */,
 			);
-			path = View;
+			path = Data;
+			sourceTree = "<group>";
+		};
+		D10000000000000000000006 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000005 /* PantryViews.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		744B4BB4220ABA7F003D67AC /* WhatsInMyFridge */ = {
+		E10000000000000000000001 /* WhatsInMyFridge */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 744B4BC7220ABA80003D67AC /* Build configuration list for PBXNativeTarget "WhatsInMyFridge" */;
+			buildConfigurationList = E10000000000000000000004 /* Build configuration list for PBXNativeTarget "WhatsInMyFridge" */;
 			buildPhases = (
-				744B4BB1220ABA7F003D67AC /* Sources */,
-				744B4BB2220ABA7F003D67AC /* Frameworks */,
-				744B4BB3220ABA7F003D67AC /* Resources */,
+				C10000000000000000000002 /* Sources */,
+				C10000000000000000000001 /* Frameworks */,
+				C10000000000000000000003 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -143,289 +106,221 @@
 			);
 			name = WhatsInMyFridge;
 			productName = WhatsInMyFridge;
-			productReference = 744B4BB5220ABA7F003D67AC /* WhatsInMyFridge.app */;
+			productReference = B10000000000000000000007 /* WhatsInMyFridge.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		744B4BAD220ABA7F003D67AC /* Project object */ = {
+		F10000000000000000000001 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastSwiftUpdateCheck = 1020;
-				LastUpgradeCheck = 1010;
-				ORGANIZATIONNAME = "Chinmay Ghotkar";
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
-					744B4BB4220ABA7F003D67AC = {
-						CreatedOnToolsVersion = 10.1;
-						LastSwiftMigration = 1020;
+					E10000000000000000000001 = {
+						CreatedOnToolsVersion = 27.0;
 					};
 				};
 			};
-			buildConfigurationList = 744B4BB0220ABA7F003D67AC /* Build configuration list for PBXProject "WhatsInMyFridge" */;
-			compatibilityVersion = "Xcode 9.3";
+			buildConfigurationList = F10000000000000000000002 /* Build configuration list for PBXProject "WhatsInMyFridge" */;
+			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
-			mainGroup = 744B4BAC220ABA7F003D67AC;
-			productRefGroup = 744B4BB6220ABA7F003D67AC /* Products */;
+			mainGroup = D10000000000000000000001;
+			productRefGroup = D10000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				744B4BB4220ABA7F003D67AC /* WhatsInMyFridge */,
+				E10000000000000000000001 /* WhatsInMyFridge */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		744B4BB3220ABA7F003D67AC /* Resources */ = {
+		C10000000000000000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				74692B57226563AA0089D023 /* GroceryListsCellTableViewCell.xib in Resources */,
-				74E7FB3622278FBC0087EBD5 /* ItemTVCell.xib in Resources */,
-				744B4BC3220ABA80003D67AC /* LaunchScreen.storyboard in Resources */,
-				74BE0FD223258B790065F3A1 /* Version 1.x screen shots Whats in MyKitchen in Resources */,
-				744B4BC0220ABA80003D67AC /* Assets.xcassets in Resources */,
-				744B4BBE220ABA7F003D67AC /* Main.storyboard in Resources */,
+				A10000000000000000000006 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		744B4BB1220ABA7F003D67AC /* Sources */ = {
+		C10000000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				74E30BA3220AC4F7000B0E1D /* GroceryViewController.swift in Sources */,
-				74E30BA5220AC504000B0E1D /* SettingsViewController.swift in Sources */,
-				74E7FB3522278FBC0087EBD5 /* ItemTVCell.swift in Sources */,
-				74692B56226563AA0089D023 /* GroceryListsCellTableViewCell.swift in Sources */,
-				74D2E47722BDC9B100AAD0CB /* ItemCoreDataManager.swift in Sources */,
-				744236DA222E66AD00303E45 /* ListDataModel.xcdatamodeld in Sources */,
-				744236DC222F623000303E45 /* Constants.swift in Sources */,
-				744B4BBB220ABA7F003D67AC /* KitchenViewController.swift in Sources */,
-				744B4BB9220ABA7F003D67AC /* AppDelegate.swift in Sources */,
-				74692B53225D8FFF0089D023 /* TableViewTextField.swift in Sources */,
-				74692B5A2266C3710089D023 /* CustomListViewController.swift in Sources */,
+				A10000000000000000000001 /* WhatsInMyFridgeApp.swift in Sources */,
+				A10000000000000000000002 /* PantryModels.swift in Sources */,
+				A10000000000000000000003 /* PantryRepository.swift in Sources */,
+				A10000000000000000000004 /* PantryStore.swift in Sources */,
+				A10000000000000000000005 /* PantryViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXVariantGroup section */
-		744B4BBC220ABA7F003D67AC /* Main.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				744B4BBD220ABA7F003D67AC /* Base */,
-			);
-			name = Main.storyboard;
-			sourceTree = "<group>";
-		};
-		744B4BC1220ABA80003D67AC /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				744B4BC2220ABA80003D67AC /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
-
 /* Begin XCBuildConfiguration section */
-		744B4BC5220ABA80003D67AC /* Debug */ = {
+		E10000000000000000000002 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_DYNAMIC_NO_PIC = NO;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
-					"$(inherited)",
-				);
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.1;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
-				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = iphoneos;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "My Kitchen";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.ghotkar.WhatsInMyFridge;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
-		744B4BC6220ABA80003D67AC /* Release */ = {
+		E10000000000000000000003 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.1;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				SDKROOT = iphoneos;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				VALIDATE_PRODUCT = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "My Kitchen";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.ghotkar.WhatsInMyFridge;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
-		744B4BC8220ABA80003D67AC /* Debug */ = {
+		F10000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Automatic;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				DEVELOPMENT_TEAM = D859KWMJCQ;
-				INFOPLIST_FILE = WhatsInMyFridge/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.ghotkar.WhatsInMyFridge;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
-		744B4BC9220ABA80003D67AC /* Release */ = {
+		F10000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Automatic;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				DEVELOPMENT_TEAM = D859KWMJCQ;
-				INFOPLIST_FILE = WhatsInMyFridge/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.ghotkar.WhatsInMyFridge;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		744B4BB0220ABA7F003D67AC /* Build configuration list for PBXProject "WhatsInMyFridge" */ = {
+		E10000000000000000000004 /* Build configuration list for PBXNativeTarget "WhatsInMyFridge" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				744B4BC5220ABA80003D67AC /* Debug */,
-				744B4BC6220ABA80003D67AC /* Release */,
+				E10000000000000000000002 /* Debug */,
+				E10000000000000000000003 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		744B4BC7220ABA80003D67AC /* Build configuration list for PBXNativeTarget "WhatsInMyFridge" */ = {
+		F10000000000000000000002 /* Build configuration list for PBXProject "WhatsInMyFridge" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				744B4BC8220ABA80003D67AC /* Debug */,
-				744B4BC9220ABA80003D67AC /* Release */,
+				F10000000000000000000003 /* Debug */,
+				F10000000000000000000004 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCVersionGroup section */
-		744236D8222E66AD00303E45 /* ListDataModel.xcdatamodeld */ = {
-			isa = XCVersionGroup;
-			children = (
-				74692B58226566430089D023 /* ListDataModelv3.xcdatamodel */,
-				74692B512256EDD90089D023 /* ListDataModelv2.xcdatamodel */,
-				744236D9222E66AD00303E45 /* ListDataModel.xcdatamodel */,
-			);
-			currentVersion = 74692B58226566430089D023 /* ListDataModelv3.xcdatamodel */;
-			path = ListDataModel.xcdatamodeld;
-			sourceTree = "<group>";
-			versionGroupType = wrapper.xcdatamodel;
-		};
-/* End XCVersionGroup section */
 	};
-	rootObject = 744B4BAD220ABA7F003D67AC /* Project object */;
+	rootObject = F10000000000000000000001 /* Project object */;
 }
