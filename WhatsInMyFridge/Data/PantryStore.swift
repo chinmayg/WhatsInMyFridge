@@ -112,7 +112,7 @@ final class PantryStore {
         quantity: Int?,
         unit: String?,
         storeID: UUID? = nil,
-        isPurchased: Bool? = nil
+        storageLocation: PantryLocation? = nil
     ) async throws {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else { throw PantryInputError.emptyName }
@@ -125,19 +125,13 @@ final class PantryStore {
             quantity: quantity,
             unit: cleanUnit?.isEmpty == false ? cleanUnit : nil,
             storeID: storeID,
-            isPurchased: isPurchased
+            storageLocation: storageLocation
         )
         await refreshListsAndItems()
     }
 
     func deleteItem(id: UUID) async {
         do { try await repository.deleteItem(id: id); await refreshListsAndItems() }
-        catch { errorMessage = error.localizedDescription }
-    }
-
-    func deleteItems(ids: [UUID]) async {
-        guard !ids.isEmpty else { return }
-        do { try await repository.deleteItems(ids: ids); await refreshListsAndItems() }
         catch { errorMessage = error.localizedDescription }
     }
 
@@ -153,9 +147,48 @@ final class PantryStore {
         catch { errorMessage = error.localizedDescription }
     }
 
-    func setPurchased(id: UUID, isPurchased: Bool) async {
-        do { try await repository.setPurchased(ids: [id], isPurchased: isPurchased); await refreshListsAndItems() }
-        catch { errorMessage = error.localizedDescription }
+    func setStorageLocation(id: UUID, location: PantryLocation) async {
+        do {
+            try await repository.setStorageLocation(id: id, location: location)
+            await refreshListsAndItems()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func movePurchasedItem(id: UUID, to kitchenListID: UUID) async -> Bool {
+        do {
+            try await repository.movePurchasedItem(id: id, to: kitchenListID)
+            await refreshListsAndItems()
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    func undoPurchasedMove(_ item: PantryItemRecord, to groceryListID: UUID) async {
+        do {
+            _ = try await repository.saveItem(
+                id: item.id,
+                in: groceryListID,
+                name: item.name,
+                quantity: item.quantity,
+                unit: item.unit,
+                storeID: item.storeID,
+                storageLocation: nil
+            )
+            await refreshListsAndItems()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func findInventoryDuplicates(name: String, listID: UUID, location: PantryLocation, excluding itemID: UUID) async throws -> [PantryItemRecord] {
+        try await repository.findInventoryDuplicates(name: name, in: listID, location: location, excluding: itemID)
+    }
+
+    func mergeInventoryItems(ids: [UUID], listID: UUID, location: PantryLocation) async {
+        do {
+            try await repository.mergeInventoryItems(ids: ids, in: listID, location: location)
+            await refreshListsAndItems()
+        } catch { errorMessage = error.localizedDescription }
     }
 
     func resolveDuplicateReview(_ group: DuplicateReviewGroup, merge: Bool) async {

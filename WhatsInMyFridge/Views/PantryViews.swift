@@ -39,6 +39,27 @@ private struct PendingGroceryAdd: Identifiable {
     }
 }
 
+private struct PendingInventoryMove: Identifiable {
+    let id = UUID()
+    let item: PantryItemRecord
+    let location: PantryLocation
+    let matches: [PantryItemRecord]
+
+    var canMerge: Bool {
+        let units = Set((matches.map { $0.unit ?? "" } + [item.unit ?? ""])
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() })
+        let quantities = matches.map(\.quantity) + [item.quantity]
+        return units.count == 1 && (quantities.allSatisfy { $0 != nil } || quantities.allSatisfy { $0 == nil })
+    }
+
+    var resultingDisplay: String {
+        guard canMerge else { return "No quantity" }
+        let quantities = matches.compactMap(\.quantity) + [item.quantity].compactMap { $0 }
+        guard !quantities.isEmpty else { return "No quantity" }
+        return "\(quantities.reduce(0, +))\(item.unit.map { " \($0)" } ?? "")"
+    }
+}
+
 struct PantryRootView: View {
     @Environment(PantryStore.self) private var store
     @State private var selectedTab: PantryTab = .kitchen
@@ -67,6 +88,7 @@ private struct KitchenView: View {
     @State private var selectedItemIDs: Set<UUID> = []
     @State private var editingItem: PantryItemRecord?
     @State private var itemToMove: PantryItemRecord?
+    @State private var pendingInventoryMove: PendingInventoryMove?
     @AppStorage("kitchenDefaultAction") private var defaultAction = DefaultSwipeAction.move.rawValue
 
     private var kitchen: PantryListRecord? { store.kitchen }
@@ -113,7 +135,7 @@ private struct KitchenView: View {
             .sheet(isPresented: $isAddingItem) {
                 if let kitchen {
                     ItemEditorSheet(list: kitchen, item: nil, stores: [], showsStorePicker: false) { name, quantity, unit, _ in
-                        try await store.saveItem(id: nil, listID: kitchen.id, name: name, quantity: quantity, unit: unit)
+                        try await store.saveItem(id: nil, listID: kitchen.id, name: name, quantity: quantity, unit: unit, storageLocation: .pantry)
                         return nil
                     } onMergeDuplicate: { _ in
                     } onAddSeparately: { _ in
@@ -123,7 +145,7 @@ private struct KitchenView: View {
             .sheet(item: $editingItem) { item in
                 if let kitchen {
                     ItemEditorSheet(list: kitchen, item: item, stores: [], showsStorePicker: false) { name, quantity, unit, _ in
-                        try await store.saveItem(id: item.id, listID: kitchen.id, name: name, quantity: quantity, unit: unit)
+                        try await store.saveItem(id: item.id, listID: kitchen.id, name: name, quantity: quantity, unit: unit, storageLocation: item.storageLocation ?? .pantry)
                         return nil
                     } onMergeDuplicate: { _ in
                     } onAddSeparately: { _ in
@@ -144,6 +166,33 @@ private struct KitchenView: View {
                 }
                 Button("Cancel", role: .cancel) { itemToMove = nil }
             }
+            .confirmationDialog(
+                inventoryMoveTitle,
+                isPresented: Binding(get: { pendingInventoryMove != nil }, set: { if !$0 { pendingInventoryMove = nil } }),
+                titleVisibility: .visible
+            ) {
+                if let pendingInventoryMove {
+                    if pendingInventoryMove.canMerge {
+                        Button("Merge — \(pendingInventoryMove.resultingDisplay)") {
+                            Task {
+                                await store.mergeInventoryItems(
+                                    ids: [pendingInventoryMove.item.id] + pendingInventoryMove.matches.map(\.id),
+                                    listID: pendingInventoryMove.item.listID,
+                                    location: pendingInventoryMove.location
+                                )
+                                self.pendingInventoryMove = nil
+                            }
+                        }
+                    }
+                    Button("Keep separate") {
+                        Task { await store.setStorageLocation(id: pendingInventoryMove.item.id, location: pendingInventoryMove.location) }
+                        self.pendingInventoryMove = nil
+                    }
+                    Button("Cancel", role: .cancel) { self.pendingInventoryMove = nil }
+                }
+            } message: {
+                Text(inventoryMoveMessage)
+            }
             .storeErrorAlert(store: store)
             .task { await store.load() }
         }
@@ -159,7 +208,7 @@ private struct KitchenView: View {
             Section {
                 QuickAddRow { name in
                     Task {
-                        do { try await store.saveItem(id: nil, listID: list.id, name: name, quantity: nil, unit: nil) }
+                        do { try await store.saveItem(id: nil, listID: list.id, name: name, quantity: nil, unit: nil, storageLocation: .pantry) }
                         catch { store.errorMessage = error.localizedDescription }
                     }
                 }
@@ -174,16 +223,32 @@ private struct KitchenView: View {
                     if query.isEmpty { Button("Add details") { isAddingItem = true } }
                 }
             } else {
-                Section("On hand") {
-                    ForEach(visibleItems) { item in
+                ForEach(PantryLocation.allCases) { location in
+                    let itemsAtLocation = visibleItems.filter { ($0.storageLocation ?? .pantry) == location }
+                    if !itemsAtLocation.isEmpty {
+                    Section(location.title) {
+                    ForEach(itemsAtLocation) { item in
                         if isSelectingItems {
                             SelectionItemRow(item: item, isSelected: selectedItemIDs.contains(item.id)) {
                                 toggleSelection(item.id)
                             }
                         } else {
+                            HStack(spacing: 8) {
                             Button { editingItem = item } label: { ItemRow(item: item) }
                                 .buttonStyle(.plain)
                                 .accessibilityHint("Edit item")
+                            Spacer(minLength: 0)
+                            Menu {
+                                ForEach(PantryLocation.allCases.filter { $0 != location }) { destination in
+                                    Button(destination.title) { Task { await requestLocationChange(item, to: destination) } }
+                                }
+                            } label: {
+                                Image(systemName: "location")
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, 6)
+                            }
+                            .accessibilityLabel("Move \(item.name) to another kitchen section")
+                            }
                                 .swipeActions(edge: .leading, allowsFullSwipe: false) {
                                     Button { editingItem = item } label: { Label("Edit", systemImage: "pencil") }.tint(.blue)
                                 }
@@ -192,14 +257,42 @@ private struct KitchenView: View {
                     }
                     .onMove { source, destination in
                         guard query.isEmpty else { return }
-                        var reordered = visibleItems
+                        var reordered = itemsAtLocation
                         reordered.move(fromOffsets: source, toOffset: destination)
                         Task { await store.reorderItems(in: list.id, reordered) }
+                    }
+                }
                     }
                 }
             }
         }
         .listStyle(.insetGrouped)
+    }
+
+    private var inventoryMoveTitle: String {
+        guard let pendingInventoryMove else { return "Similar item found" }
+        return "\(pendingInventoryMove.item.name) is already in \(pendingInventoryMove.location.title)"
+    }
+
+    private var inventoryMoveMessage: String {
+        guard let pendingInventoryMove else { return "Choose whether to merge or keep both items." }
+        let current = pendingInventoryMove.matches.map(\.displayName).joined(separator: ", ")
+        if pendingInventoryMove.canMerge {
+            return "Current: \(current). Merging will make the quantity \(pendingInventoryMove.resultingDisplay)."
+        }
+        return "Current: \(current). Units or quantities don’t match, so these items should stay separate."
+    }
+
+    private func requestLocationChange(_ item: PantryItemRecord, to location: PantryLocation) async {
+        guard let kitchen else { return }
+        do {
+            let matches = try await store.findInventoryDuplicates(name: item.name, listID: kitchen.id, location: location, excluding: item.id)
+            if matches.isEmpty {
+                await store.setStorageLocation(id: item.id, location: location)
+            } else {
+                pendingInventoryMove = PendingInventoryMove(item: item, location: location, matches: matches)
+            }
+        } catch { store.errorMessage = error.localizedDescription }
     }
 
     @ViewBuilder
@@ -246,14 +339,13 @@ private struct GroceryListsView: View {
     @State private var isSelectingItems = false
     @State private var selectedItemIDs: Set<UUID> = []
     @State private var selectedFilter: StoreFilter = .all
-    @State private var isPurchasedExpanded = false
     @State private var isAddingItem = false
     @State private var editingItem: PantryItemRecord?
     @State private var pendingAdd: PendingGroceryAdd?
     @State private var isManagingStores = false
     @State private var isReviewingDuplicates = false
-    @State private var isConfirmingClearPurchased = false
-    @State private var pendingPurchasedClearIDs: Set<UUID> = []
+    @State private var movedItemForUndo: PantryItemRecord?
+    @State private var undoToken = UUID()
     @AppStorage("groceryDefaultAction") private var defaultAction = DefaultSwipeAction.move.rawValue
 
     private var groceryList: PantryListRecord? { store.groceryList }
@@ -333,19 +425,6 @@ private struct GroceryListsView: View {
             .sheet(isPresented: $isManagingStores) { StoreManagementSheet() }
             .sheet(isPresented: $isReviewingDuplicates) { DuplicateReviewSheet() }
             .confirmationDialog(
-                "Clear purchased items?",
-                isPresented: $isConfirmingClearPurchased,
-                titleVisibility: .visible
-            ) {
-                Button("Delete purchased items", role: .destructive) {
-                    Task { await store.deleteItems(ids: Array(pendingPurchasedClearIDs)) }
-                    pendingPurchasedClearIDs.removeAll()
-                }
-                Button("Cancel", role: .cancel) { pendingPurchasedClearIDs.removeAll() }
-            } message: {
-                Text("This removes the checked items from Groceries.")
-            }
-            .confirmationDialog(
                 duplicatePromptTitle,
                 isPresented: Binding(get: { pendingAdd != nil }, set: { if !$0 { pendingAdd = nil } }),
                 titleVisibility: .visible
@@ -400,8 +479,7 @@ private struct GroceryListsView: View {
             ? store.items(in: list.id)
             : store.items(in: list.id).filter { $0.name.localizedCaseInsensitiveContains(query) }
         let filteredItems = searchedItems.filter(matchesSelectedStore)
-        let activeItems = filteredItems.filter { !$0.isPurchased }
-        let purchasedItems = filteredItems.filter(\.isPurchased)
+        let activeItems = filteredItems
 
         return List {
             if isSearchPresented { SearchFieldRow(text: $searchText, prompt: "Search groceries") }
@@ -457,30 +535,28 @@ private struct GroceryListsView: View {
                 }
             }
 
-            Section {
-                if isPurchasedExpanded {
-                    ForEach(purchasedItems) { item in
-                        groceryItemRow(item)
-                    }
-                }
-            } header: {
-                HStack {
-                    Button { isPurchasedExpanded.toggle() } label: {
-                        Label("Purchased (\(purchasedItems.count))", systemImage: isPurchasedExpanded ? "chevron.down" : "chevron.right")
-                    }
-                    .buttonStyle(.plain)
-                    Spacer()
-                    if !purchasedItems.isEmpty {
-                        Button("Clear") {
-                            pendingPurchasedClearIDs = Set(purchasedItems.map(\.id))
-                            isConfirmingClearPurchased = true
-                        }
-                            .font(.subheadline)
-                    }
-                }
-            }
         }
         .listStyle(.insetGrouped)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let movedItemForUndo {
+                HStack {
+                    Text("Moved \(movedItemForUndo.name) to Needs put away")
+                        .lineLimit(1)
+                    Spacer()
+                    Button("Undo") {
+                        guard let groceryList else { return }
+                        let item = movedItemForUndo
+                        self.movedItemForUndo = nil
+                        Task { await store.undoPurchasedMove(item, to: groceryList.id) }
+                    }
+                    .fontWeight(.semibold)
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 12)
+                .background(.bar)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
     }
 
     private var storeIDForQuickAdd: UUID? {
@@ -498,18 +574,28 @@ private struct GroceryListsView: View {
 
     private func groceryItemRow(_ item: PantryItemRecord) -> some View {
         HStack(spacing: 12) {
-            Button { Task { await store.setPurchased(id: item.id, isPurchased: !item.isPurchased) } } label: {
-                Image(systemName: item.isPurchased ? "checkmark.circle.fill" : "circle")
+            Button {
+                guard let kitchen = store.kitchen else { return }
+                Task {
+                    if await store.movePurchasedItem(id: item.id, to: kitchen.id) {
+                        withAnimation { movedItemForUndo = item }
+                        let token = UUID()
+                        undoToken = token
+                        try? await Task.sleep(for: .seconds(5))
+                        if undoToken == token { withAnimation { movedItemForUndo = nil } }
+                    }
+                }
+            } label: {
+                Image(systemName: "circle")
                     .font(.title3)
-                    .foregroundStyle(item.isPurchased ? Color.green : Color.secondary)
+                    .foregroundStyle(Color.secondary)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(item.isPurchased ? "Mark \(item.name) not purchased" : "Mark \(item.name) purchased")
+            .accessibilityLabel("Move \(item.name) to Kitchen")
 
             Button { editingItem = item } label: {
                 Text(item.displayName)
-                    .foregroundStyle(item.isPurchased ? .secondary : .primary)
-                    .strikethrough(item.isPurchased)
+                    .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
             }

@@ -17,13 +17,15 @@ protocol PantryRepository {
         quantity: Int?,
         unit: String?,
         storeID: UUID?,
-        isPurchased: Bool?
+        storageLocation: PantryLocation?
     ) async throws -> UUID
     func deleteItem(id: UUID) async throws
     func moveItems(ids: [UUID], to listID: UUID) async throws
     func assignItems(ids: [UUID], to storeID: UUID?) async throws
-    func setPurchased(ids: [UUID], isPurchased: Bool) async throws
-    func deleteItems(ids: [UUID]) async throws
+    func setStorageLocation(id: UUID, location: PantryLocation) async throws
+    func movePurchasedItem(id: UUID, to kitchenListID: UUID) async throws
+    func findInventoryDuplicates(name: String, in listID: UUID, location: PantryLocation, excluding itemID: UUID) async throws -> [PantryItemRecord]
+    func mergeInventoryItems(ids: [UUID], in listID: UUID, location: PantryLocation) async throws
     func reorderItems(in listID: UUID, orderedIDs: [UUID]) async throws
     func resolveDuplicateReview(ids: [UUID], merge: Bool) async throws
     func mergeAddedItem(
@@ -133,7 +135,7 @@ final class SwiftDataPantryRepository: PantryRepository {
         quantity: Int?,
         unit: String?,
         storeID: UUID?,
-        isPurchased: Bool?
+        storageLocation: PantryLocation?
     ) async throws -> UUID {
         guard let list = try findList(id: listID) else { throw PantryRepositoryError.listNotFound }
         let item: PantryItem
@@ -153,7 +155,8 @@ final class SwiftDataPantryRepository: PantryRepository {
             guard let store = try findStore(id: id) else { throw PantryRepositoryError.storeNotFound }
             return store
         }
-        if let isPurchased { item.isPurchased = isPurchased }
+        item.storageLocation = storageLocation?.rawValue
+        item.isPurchased = false
         try context.save()
         return item.id
     }
@@ -173,6 +176,7 @@ final class SwiftDataPantryRepository: PantryRepository {
             item.displayOrder = nextOrder
             item.store = nil
             item.isPurchased = false
+            item.storageLocation = nil
             nextOrder += 1
         }
         try context.save()
@@ -191,17 +195,59 @@ final class SwiftDataPantryRepository: PantryRepository {
         try context.save()
     }
 
-    func setPurchased(ids: [UUID], isPurchased: Bool) async throws {
-        for id in ids {
-            if let item = try findItem(id: id) { item.isPurchased = isPurchased }
+    func setStorageLocation(id: UUID, location: PantryLocation) async throws {
+        guard let item = try findItem(id: id), item.list?.isKitchen == true else {
+            throw PantryRepositoryError.itemNotFound
         }
+        item.storageLocation = location.rawValue
         try context.save()
     }
 
-    func deleteItems(ids: [UUID]) async throws {
-        for id in ids {
-            if let item = try findItem(id: id) { context.delete(item) }
+    func movePurchasedItem(id: UUID, to kitchenListID: UUID) async throws {
+        guard let kitchen = try findList(id: kitchenListID), kitchen.isKitchen,
+              let item = try findItem(id: id), item.list?.isUnifiedGrocery == true else {
+            throw PantryRepositoryError.itemNotFound
         }
+        item.list = kitchen
+        item.displayOrder = kitchen.items.count
+        item.storageLocation = PantryLocation.needsPutAway.rawValue
+        item.store = nil
+        item.isPurchased = false
+        try context.save()
+    }
+
+    func findInventoryDuplicates(
+        name: String,
+        in listID: UUID,
+        location: PantryLocation,
+        excluding itemID: UUID
+    ) async throws -> [PantryItemRecord] {
+        let normalizedName = Self.normalized(name)
+        return try context.fetch(FetchDescriptor<PantryItem>())
+            .filter {
+                $0.id != itemID &&
+                $0.list?.id == listID &&
+                $0.storageLocation == location.rawValue &&
+                Self.normalized($0.name) == normalizedName
+            }
+            .map(makeRecord)
+    }
+
+    func mergeInventoryItems(ids: [UUID], in listID: UUID, location: PantryLocation) async throws {
+        let candidates = try ids.compactMap { try findItem(id: $0) }
+        guard let survivor = candidates.first else { throw PantryRepositoryError.itemNotFound }
+        guard let targetList = try findList(id: listID), targetList.isKitchen,
+              areMergeCompatible(candidates),
+              candidates.allSatisfy({ $0.list?.id == listID && Self.normalized($0.name) == Self.normalized(survivor.name) }) else {
+            throw PantryRepositoryError.incompatibleDuplicateItems
+        }
+        let quantities = candidates.compactMap(\.quantity)
+        survivor.quantity = quantities.isEmpty ? nil : quantities.reduce(0, +)
+        survivor.storageLocation = location.rawValue
+        survivor.store = nil
+        survivor.isPurchased = false
+        survivor.needsDuplicateReview = false
+        for duplicate in candidates.dropFirst() { context.delete(duplicate) }
         try context.save()
     }
 
@@ -259,23 +305,32 @@ final class SwiftDataPantryRepository: PantryRepository {
         let descriptor = FetchDescriptor<PantryList>(sortBy: [SortDescriptor(\.displayOrder), SortDescriptor(\.name)])
         var lists = try context.fetch(descriptor)
 
-        if !lists.contains(where: \.isKitchen) {
-            let kitchen = PantryList(name: "Kitchen", displayOrder: 0, isKitchen: true)
+        let kitchen: PantryList
+        var createdKitchen = false
+        if let existingKitchen = lists.first(where: \.isKitchen) {
+            kitchen = existingKitchen
+        } else {
+            kitchen = PantryList(name: "Kitchen", displayOrder: 0, isKitchen: true)
             context.insert(kitchen)
             lists.append(kitchen)
+            createdKitchen = true
         }
 
         let grocery: PantryList
+        var createdGrocery = false
         if let existing = lists.first(where: \.isUnifiedGrocery) {
             grocery = existing
         } else {
             grocery = PantryList(name: "Groceries", displayOrder: 1, isUnifiedGrocery: true)
             context.insert(grocery)
             lists.append(grocery)
+            createdGrocery = true
         }
 
         let oldLists = lists.filter { !$0.isKitchen && !$0.isUnifiedGrocery }
-        guard !oldLists.isEmpty || !context.hasChanges else { return }
+        let hasLegacyPurchasedItems = grocery.items.contains(where: \.isPurchased) || oldLists.contains { $0.items.contains(where: \.isPurchased) }
+        let kitchenNeedsLocations = kitchen.items.contains { $0.storageLocation == nil }
+        guard createdKitchen || createdGrocery || !oldLists.isEmpty || hasLegacyPurchasedItems || kitchenNeedsLocations else { return }
         var stores = try context.fetch(FetchDescriptor<GroceryStore>())
         for (index, oldList) in oldLists.enumerated() {
             let storeName = oldList.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -286,12 +341,33 @@ final class SwiftDataPantryRepository: PantryRepository {
                 store = createStore(name: storeName.isEmpty ? "Unsorted" : storeName, order: stores.count + index)
                 stores.append(store)
             }
-            for item in oldList.items {
-                item.list = grocery
-                item.store = store
-                item.displayOrder = grocery.items.count
+            for item in Array(oldList.items) {
+                if item.isPurchased {
+                    item.list = kitchen
+                    item.store = nil
+                    item.storageLocation = PantryLocation.needsPutAway.rawValue
+                    item.displayOrder = kitchen.items.count
+                    item.isPurchased = false
+                    item.needsDuplicateReview = false
+                } else {
+                    item.list = grocery
+                    item.store = store
+                    item.storageLocation = nil
+                    item.displayOrder = grocery.items.count
+                }
             }
             context.delete(oldList)
+        }
+        for item in Array(grocery.items) where item.isPurchased {
+            item.list = kitchen
+            item.store = nil
+            item.storageLocation = PantryLocation.needsPutAway.rawValue
+            item.displayOrder = kitchen.items.count
+            item.isPurchased = false
+            item.needsDuplicateReview = false
+        }
+        for item in Array(kitchen.items) where item.storageLocation == nil {
+            item.storageLocation = PantryLocation.pantry.rawValue
         }
         let migratedGroups = Dictionary(grouping: grocery.items) {
             "\($0.store?.id.uuidString ?? "unassigned")|\(Self.normalized($0.name))"
@@ -321,8 +397,8 @@ final class SwiftDataPantryRepository: PantryRepository {
             displayOrder: item.displayOrder,
             storeID: item.store?.id,
             storeName: item.store?.name,
-            isPurchased: item.isPurchased,
-            needsDuplicateReview: item.needsDuplicateReview
+            needsDuplicateReview: item.needsDuplicateReview,
+            storageLocation: item.storageLocation.flatMap(PantryLocation.init(rawValue:))
         )
     }
 

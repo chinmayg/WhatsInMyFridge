@@ -1,6 +1,26 @@
 import Foundation
 import SwiftData
 
+enum PantryLocation: String, CaseIterable, Identifiable, Sendable {
+    case needsPutAway
+    case pantry
+    case fridge
+    case freezer
+    case other
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .needsPutAway: "Needs put away"
+        case .pantry: "Pantry"
+        case .fridge: "Fridge"
+        case .freezer: "Freezer"
+        case .other: "Other"
+        }
+    }
+}
+
 @Model
 final class PantryList {
     var id: UUID
@@ -52,6 +72,7 @@ final class PantryItem {
     var displayOrder: Int
     var isPurchased: Bool = false
     var needsDuplicateReview: Bool = false
+    var storageLocation: String?
     var list: PantryList?
     var store: GroceryStore?
 
@@ -63,6 +84,7 @@ final class PantryItem {
         displayOrder: Int = 0,
         isPurchased: Bool = false,
         needsDuplicateReview: Bool = false,
+        storageLocation: String? = nil,
         list: PantryList? = nil,
         store: GroceryStore? = nil
     ) {
@@ -73,6 +95,7 @@ final class PantryItem {
         self.displayOrder = displayOrder
         self.isPurchased = isPurchased
         self.needsDuplicateReview = needsDuplicateReview
+        self.storageLocation = storageLocation
         self.list = list
         self.store = store
     }
@@ -103,8 +126,8 @@ struct PantryItemRecord: Identifiable, Equatable, Sendable {
     var displayOrder: Int
     var storeID: UUID?
     var storeName: String?
-    var isPurchased: Bool
     var needsDuplicateReview: Bool
+    var storageLocation: PantryLocation?
 
     var displayName: String {
         let amount = quantity.map(String.init)
