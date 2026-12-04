@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PreferenceSpecifiers</key>
+	<array>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Kitchen Items</string>
+			<key>FooterText</key>
+			<string>Choose which action appears first when you swipe a kitchen item.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Default Swipe Action</string>
+			<key>Key</key>
+			<string>kitchenDefaultAction</string>
+			<key>DefaultValue</key>
+			<string>move</string>
+			<key>Titles</key>
+			<array>
+				<string>Move</string>
+				<string>Delete</string>
+				<string>No Default</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>move</string>
+				<string>delete</string>
+				<string>none</string>
+			</array>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Grocery List Items</string>
+			<key>FooterText</key>
+			<string>Choose which action appears first when you swipe a grocery item.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Default Swipe Action</string>
+			<key>Key</key>
+			<string>groceryDefaultAction</string>
+			<key>DefaultValue</key>
+			<string>move</string>
+			<key>Titles</key>
+			<array>
+				<string>Move</string>
+				<string>Delete</string>
+				<string>No Default</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>move</string>
+				<string>delete</string>
+				<string>none</string>
+			</array>
+		</dict>
+	</array>
+	<key>StringsTable</key>
+	<string>Root</string>
+</dict>
+</plist>

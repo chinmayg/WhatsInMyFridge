@@ -1,14 +1,25 @@
 import Foundation
 import Observation
 
+struct DuplicateReviewGroup: Identifiable, Sendable {
+    let id: String
+    let storeName: String
+    let items: [PantryItemRecord]
+    let canMerge: Bool
+    let proposedQuantity: Int?
+
+    var itemName: String { items.first?.name ?? "Item" }
+    var unit: String? { items.first?.unit }
+}
+
 @MainActor
 @Observable
 final class PantryStore {
     private let repository: any PantryRepository
 
     private(set) var lists: [PantryListRecord] = []
-    private(set) var items: [PantryItemRecord] = []
-    private(set) var selectedListID: UUID?
+    private(set) var stores: [GroceryStoreRecord] = []
+    private(set) var itemsByListID: [UUID: [PantryItemRecord]] = [:]
     private(set) var isLoading = false
     var errorMessage: String?
 
@@ -17,59 +28,92 @@ final class PantryStore {
     }
 
     var kitchen: PantryListRecord? { lists.first(where: \.isKitchen) }
-    var groceryLists: [PantryListRecord] { lists.filter { !$0.isKitchen } }
-    var selectedList: PantryListRecord? { lists.first { $0.id == selectedListID } }
+    var groceryList: PantryListRecord? { lists.first(where: \.isUnifiedGrocery) }
+
+    func items(in listID: UUID) -> [PantryItemRecord] { itemsByListID[listID] ?? [] }
+
+    var groceryItems: [PantryItemRecord] {
+        guard let groceryList else { return [] }
+        return items(in: groceryList.id)
+    }
+
+    var duplicateReviewGroups: [DuplicateReviewGroup] {
+        let pending = groceryItems.filter(\.needsDuplicateReview)
+        let grouped = Dictionary(grouping: pending) {
+            "\($0.storeID?.uuidString ?? "unassigned")|\($0.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())"
+        }
+        return grouped.values
+            .filter { $0.count > 1 }
+            .map { records in
+                let sorted = records.sorted { $0.displayOrder < $1.displayOrder }
+                let sameUnit = Set(sorted.map { ($0.unit ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }).count == 1
+                let allQuantitiesPresent = sorted.allSatisfy { $0.quantity != nil }
+                let allQuantitiesAbsent = sorted.allSatisfy { $0.quantity == nil }
+                let canMerge = sameUnit && (allQuantitiesPresent || allQuantitiesAbsent)
+                let quantity = canMerge && allQuantitiesPresent ? sorted.compactMap(\.quantity).reduce(0, +) : nil
+                let groupID = "\(sorted.first?.storeID?.uuidString ?? "unassigned")|\(sorted.first?.name.lowercased() ?? "")"
+                return DuplicateReviewGroup(
+                    id: groupID,
+                    storeName: sorted.first?.storeName ?? "Unassigned",
+                    items: sorted,
+                    canMerge: canMerge,
+                    proposedQuantity: quantity
+                )
+            }
+            .sorted { $0.itemName.localizedCaseInsensitiveCompare($1.itemName) == .orderedAscending }
+    }
 
     func load() async {
         isLoading = true
         defer { isLoading = false }
         do {
             lists = try await repository.fetchLists()
-            if selectedListID == nil || !lists.contains(where: { $0.id == selectedListID }) {
-                selectedListID = kitchen?.id ?? lists.first?.id
+            stores = try await repository.fetchStores()
+            for list in lists {
+                itemsByListID[list.id] = try await repository.fetchItems(in: list.id, search: "")
             }
-            await loadItems()
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    func selectList(_ id: UUID) async {
-        selectedListID = id
-        await loadItems()
+    func loadItems(in listID: UUID, search: String = "") async {
+        do { itemsByListID[listID] = try await repository.fetchItems(in: listID, search: search) }
+        catch { errorMessage = error.localizedDescription }
     }
 
-    func loadItems(search: String = "") async {
-        guard let selectedListID else { items = []; return }
+    func saveStore(id: UUID?, name: String) async throws {
+        _ = try await repository.saveStore(id: id, name: name)
+        await refreshListsAndItems()
+    }
+
+    func deleteStore(id: UUID) async {
         do {
-            items = try await repository.fetchItems(in: selectedListID, search: search)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    func saveList(id: UUID?, name: String) async throws {
-        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleanName.isEmpty else { throw PantryInputError.emptyName }
-        _ = try await repository.saveList(id: id, name: cleanName)
-        lists = try await repository.fetchLists()
-    }
-
-    func deleteList(id: UUID) async throws {
-        try await repository.deleteList(id: id)
-        if selectedListID == id { selectedListID = kitchen?.id }
-        lists = try await repository.fetchLists()
-        await loadItems()
-    }
-
-    func reorderLists(_ lists: [PantryListRecord]) async {
-        do {
-            try await repository.reorderLists(lists.map(\.id))
-            self.lists = try await repository.fetchLists()
+            try await repository.deleteStore(id: id)
+            await load()
         } catch { errorMessage = error.localizedDescription }
     }
 
-    func saveItem(id: UUID?, listID: UUID, name: String, quantity: Int?, unit: String?) async throws {
+    func reorderStores(_ stores: [GroceryStoreRecord]) async {
+        do {
+            try await repository.reorderStores(stores.map(\.id))
+            self.stores = try await repository.fetchStores()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func findDuplicateItems(name: String, listID: UUID, storeID: UUID?) async throws -> [PantryItemRecord] {
+        try await repository.findDuplicateItems(name: name, in: listID, storeID: storeID)
+    }
+
+    func saveItem(
+        id: UUID?,
+        listID: UUID,
+        name: String,
+        quantity: Int?,
+        unit: String?,
+        storeID: UUID? = nil,
+        isPurchased: Bool? = nil
+    ) async throws {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanName.isEmpty else { throw PantryInputError.emptyName }
         if let quantity, quantity <= 0 { throw PantryInputError.invalidQuantity }
@@ -79,26 +123,81 @@ final class PantryStore {
             in: listID,
             name: cleanName,
             quantity: quantity,
-            unit: cleanUnit?.isEmpty == false ? cleanUnit : nil
+            unit: cleanUnit?.isEmpty == false ? cleanUnit : nil,
+            storeID: storeID,
+            isPurchased: isPurchased
         )
-        await load()
+        await refreshListsAndItems()
     }
 
     func deleteItem(id: UUID) async {
-        do { try await repository.deleteItem(id: id); await load() }
+        do { try await repository.deleteItem(id: id); await refreshListsAndItems() }
         catch { errorMessage = error.localizedDescription }
     }
 
-    func moveItem(id: UUID, to listID: UUID) async {
-        do { try await repository.moveItem(id: id, to: listID); await load() }
+    func deleteItems(ids: [UUID]) async {
+        guard !ids.isEmpty else { return }
+        do { try await repository.deleteItems(ids: ids); await refreshListsAndItems() }
         catch { errorMessage = error.localizedDescription }
     }
 
-    func reorderItems(_ items: [PantryItemRecord]) async {
-        guard let selectedListID else { return }
+    func moveItems(ids: [UUID], to listID: UUID) async {
+        guard !ids.isEmpty else { return }
+        do { try await repository.moveItems(ids: ids, to: listID); await refreshListsAndItems() }
+        catch { errorMessage = error.localizedDescription }
+    }
+
+    func assignItems(ids: [UUID], to storeID: UUID?) async {
+        guard !ids.isEmpty else { return }
+        do { try await repository.assignItems(ids: ids, to: storeID); await refreshListsAndItems() }
+        catch { errorMessage = error.localizedDescription }
+    }
+
+    func setPurchased(id: UUID, isPurchased: Bool) async {
+        do { try await repository.setPurchased(ids: [id], isPurchased: isPurchased); await refreshListsAndItems() }
+        catch { errorMessage = error.localizedDescription }
+    }
+
+    func resolveDuplicateReview(_ group: DuplicateReviewGroup, merge: Bool) async {
         do {
-            try await repository.reorderItems(in: selectedListID, orderedIDs: items.map(\.id))
-            await loadItems()
+            try await repository.resolveDuplicateReview(ids: group.items.map(\.id), merge: merge)
+            await refreshListsAndItems()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    func mergeAddedItem(
+        ids: [UUID],
+        listID: UUID,
+        name: String,
+        quantity: Int?,
+        unit: String?,
+        storeID: UUID?
+    ) async throws {
+        try await repository.mergeAddedItem(
+            ids: ids,
+            listID: listID,
+            name: name,
+            quantity: quantity,
+            unit: unit,
+            storeID: storeID
+        )
+        await refreshListsAndItems()
+    }
+
+    func reorderItems(in listID: UUID, _ orderedItems: [PantryItemRecord]) async {
+        do {
+            try await repository.reorderItems(in: listID, orderedIDs: orderedItems.map(\.id))
+            await loadItems(in: listID)
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    private func refreshListsAndItems() async {
+        do {
+            lists = try await repository.fetchLists()
+            stores = try await repository.fetchStores()
+            for list in lists {
+                itemsByListID[list.id] = try await repository.fetchItems(in: list.id, search: "")
+            }
         } catch { errorMessage = error.localizedDescription }
     }
 }

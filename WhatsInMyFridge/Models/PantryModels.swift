@@ -7,6 +7,7 @@ final class PantryList {
     var name: String
     var displayOrder: Int
     var isKitchen: Bool
+    var isUnifiedGrocery: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \PantryItem.list)
     var items: [PantryItem] = []
@@ -15,12 +16,30 @@ final class PantryList {
         id: UUID = UUID(),
         name: String,
         displayOrder: Int = 0,
-        isKitchen: Bool = false
+        isKitchen: Bool = false,
+        isUnifiedGrocery: Bool = false
     ) {
         self.id = id
         self.name = name
         self.displayOrder = displayOrder
         self.isKitchen = isKitchen
+        self.isUnifiedGrocery = isUnifiedGrocery
+    }
+}
+
+@Model
+final class GroceryStore {
+    var id: UUID
+    var name: String
+    var displayOrder: Int
+
+    @Relationship(deleteRule: .nullify, inverse: \PantryItem.store)
+    var items: [PantryItem] = []
+
+    init(id: UUID = UUID(), name: String, displayOrder: Int = 0) {
+        self.id = id
+        self.name = name
+        self.displayOrder = displayOrder
     }
 }
 
@@ -31,7 +50,10 @@ final class PantryItem {
     var quantity: Int?
     var unit: String?
     var displayOrder: Int
+    var isPurchased: Bool = false
+    var needsDuplicateReview: Bool = false
     var list: PantryList?
+    var store: GroceryStore?
 
     init(
         id: UUID = UUID(),
@@ -39,14 +61,20 @@ final class PantryItem {
         quantity: Int? = nil,
         unit: String? = nil,
         displayOrder: Int = 0,
-        list: PantryList? = nil
+        isPurchased: Bool = false,
+        needsDuplicateReview: Bool = false,
+        list: PantryList? = nil,
+        store: GroceryStore? = nil
     ) {
         self.id = id
         self.name = name
         self.quantity = quantity
         self.unit = unit
         self.displayOrder = displayOrder
+        self.isPurchased = isPurchased
+        self.needsDuplicateReview = needsDuplicateReview
         self.list = list
+        self.store = store
     }
 }
 
@@ -55,6 +83,14 @@ struct PantryListRecord: Identifiable, Equatable, Hashable, Sendable {
     var name: String
     var displayOrder: Int
     var isKitchen: Bool
+    var isUnifiedGrocery: Bool
+    var itemCount: Int
+}
+
+struct GroceryStoreRecord: Identifiable, Equatable, Hashable, Sendable {
+    let id: UUID
+    var name: String
+    var displayOrder: Int
     var itemCount: Int
 }
 
@@ -65,6 +101,10 @@ struct PantryItemRecord: Identifiable, Equatable, Sendable {
     var quantity: Int?
     var unit: String?
     var displayOrder: Int
+    var storeID: UUID?
+    var storeName: String?
+    var isPurchased: Bool
+    var needsDuplicateReview: Bool
 
     var displayName: String {
         let amount = quantity.map(String.init)

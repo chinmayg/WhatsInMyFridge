@@ -9,7 +9,7 @@ struct WhatsInMyFridgeApp: App {
 
     init() {
         do {
-            let container = try ModelContainer(for: PantryList.self, PantryItem.self)
+            let container = try ModelContainer(for: PantryList.self, GroceryStore.self, PantryItem.self)
             modelContainer = container
             startupError = nil
             _store = State(initialValue: PantryStore(
